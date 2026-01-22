@@ -11,8 +11,8 @@ type InboxRow = {
   message: string;
   request_status: string;
   created_at: string;
-  parts?: { part_name: string; part_code: string; plant_code: string };
-  profiles?: { email: string | null }; // Add profile email
+  parts: { part_name: string; part_code: string; plant_code: string };
+  profiles: { email: string | null }; // Add profile email
 };
 
 export default function InboxPage() {
@@ -55,8 +55,24 @@ export default function InboxPage() {
     if (error) {
       setInfo(error.message);
     } else {
-      // Ensure data is in the expected format and assign it to rows
-      setRows((data ?? []) as InboxRow[]);
+      // Normalize the fetched data
+      const normalizedRows: InboxRow[] = (data ?? []).map((item: any) => ({
+        id: item.id,
+        part_id: item.part_id,
+        message: item.message,
+        request_status: item.request_status,
+        created_at: item.created_at,
+        parts: {
+          part_name: item.parts?.part_name || "",
+          part_code: item.parts?.part_code || "",
+          plant_code: item.parts?.plant_code || "",
+        },
+        profiles: {
+          email: item.profiles?.email || null,
+        },
+      }));
+
+      setRows(normalizedRows); // Assign the normalized data
     }
   }
 
