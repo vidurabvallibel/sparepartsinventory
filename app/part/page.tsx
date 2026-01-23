@@ -1,4 +1,4 @@
-"use client";
+'use client';
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -8,18 +8,16 @@ import { supabase } from "../../lib/supabaseClient";
 
 export default function PartPage() {
   const router = useRouter();
-  const searchParams = useSearchParams(); // Get query params from Next.js
+  const searchParams = useSearchParams();
   const [part, setPart] = useState<any>(null);
   const [message, setMessage] = useState("");
-  const [quantity, setQuantity] = useState(1); // Quantity field to specify number of items
+  const [quantity, setQuantity] = useState(1);
   const [info, setInfo] = useState("");
   const [sending, setSending] = useState(false);
 
-  // Additional state for user name and plant code
   const [userFullName, setUserFullName] = useState("");
   const [userPlant, setUserPlant] = useState("");
 
-  // Get the part ID from query params
   const id = searchParams.get("id");
 
   useEffect(() => {
@@ -28,12 +26,11 @@ export default function PartPage() {
     (async () => {
       setInfo("");
 
-      // Fetch part details from Supabase
       const { data, error } = await supabase
         .from("parts")
         .select("id, part_code, part_name, plant_code, qty_available, unit_price")
         .eq("id", id)
-        .single(); // Fetch part based on id
+        .single();
 
       if (error) {
         setInfo(error.message);
@@ -45,11 +42,9 @@ export default function PartPage() {
     })();
   }, [id]);
 
-  // Send request
   const sendRequest = async () => {
     setInfo("");
 
-    // Validate form data
     if (!id || !message.trim() || quantity <= 0 || !userFullName.trim() || !userPlant.trim()) {
       setInfo("Please fill all fields.");
       return;
@@ -67,26 +62,25 @@ export default function PartPage() {
     }
 
     try {
-      // Insert request into Supabase
       const { error } = await supabase.from("requests").insert({
         part_id: id,
         requester_user_id: user.id,
         requester_email: user.email,
-        requester_full_name: userFullName, // Adding full name
-        requester_plant: userPlant, // Adding plant name
+        requester_full_name: userFullName,
+        requester_plant: userPlant,
         message: message.trim(),
         request_status: "pending",
-        quantity, // Include quantity requested
+        quantity,
       });
 
       if (error) {
         setInfo(error.message);
       } else {
         setInfo("Request sent successfully!");
-        setMessage(""); // Reset message
-        setQuantity(1); // Reset quantity
-        setUserFullName(""); // Reset full name
-        setUserPlant(""); // Reset plant name
+        setMessage("");
+        setQuantity(1);
+        setUserFullName("");
+        setUserPlant("");
       }
     } catch (error) {
       console.error("Error submitting request:", error);
@@ -98,9 +92,7 @@ export default function PartPage() {
 
   return (
     <div style={{ maxWidth: 900, margin: "30px auto", fontFamily: "Arial, sans-serif" }}>
-      <Link href="/parts" style={{ display: "inline-block", marginBottom: "20px" }}>
-        ← Back
-      </Link>
+      <Link href="/parts" style={{ display: "inline-block", marginBottom: "20px" }}>← Back</Link>
 
       {info && <p style={{ color: "red", marginTop: 10, fontWeight: "bold" }}>{info}</p>}
 
@@ -118,60 +110,35 @@ export default function PartPage() {
 
           <h3 style={{ fontSize: "1.5rem", marginBottom: "10px" }}>Send Request</h3>
 
-          {/* Full name and plant fields */}
           <div style={{ marginBottom: "20px" }}>
-            <label>
-              Full Name:
+            <label>Full Name:
               <input
                 type="text"
                 value={userFullName}
                 onChange={(e) => setUserFullName(e.target.value)}
                 placeholder="Enter your full name"
-                style={{
-                  padding: "8px",
-                  fontSize: "1rem",
-                  borderRadius: "5px",
-                  border: "1px solid #ccc",
-                  width: "100%",
-                  marginBottom: "10px",
-                }}
+                style={{ padding: "8px", fontSize: "1rem", borderRadius: "5px", border: "1px solid #ccc", width: "100%", marginBottom: "10px" }}
               />
             </label>
             <br />
-            <label>
-              Plant:
+            <label>Plant:
               <input
                 type="text"
                 value={userPlant}
                 onChange={(e) => setUserPlant(e.target.value)}
                 placeholder="Enter your plant name"
-                style={{
-                  padding: "8px",
-                  fontSize: "1rem",
-                  borderRadius: "5px",
-                  border: "1px solid #ccc",
-                  width: "100%",
-                  marginBottom: "10px",
-                }}
+                style={{ padding: "8px", fontSize: "1rem", borderRadius: "5px", border: "1px solid #ccc", width: "100%", marginBottom: "10px" }}
               />
             </label>
             <br />
-            <label>
-              Quantity:
+            <label>Quantity:
               <input
                 type="number"
                 value={quantity}
                 onChange={(e) => setQuantity(Number(e.target.value))}
                 min={1}
                 max={part.qty_available}
-                style={{
-                  padding: "8px",
-                  fontSize: "1rem",
-                  borderRadius: "5px",
-                  border: "1px solid #ccc",
-                  width: "100%",
-                  marginBottom: "10px",
-                }}
+                style={{ padding: "8px", fontSize: "1rem", borderRadius: "5px", border: "1px solid #ccc", width: "100%", marginBottom: "10px" }}
               />
             </label>
             <br />
@@ -180,14 +147,7 @@ export default function PartPage() {
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Type your request message..."
               rows={4}
-              style={{
-                width: "100%",
-                padding: "10px",
-                borderRadius: "5px",
-                border: "1px solid #ccc",
-                fontSize: "1rem",
-                marginBottom: "10px",
-              }}
+              style={{ width: "100%", padding: "10px", borderRadius: "5px", border: "1px solid #ccc", fontSize: "1rem", marginBottom: "10px" }}
             />
             <br />
             <button
